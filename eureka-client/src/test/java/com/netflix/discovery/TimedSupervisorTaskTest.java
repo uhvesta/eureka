@@ -128,8 +128,14 @@ public class TimedSupervisorTaskTest {
         TimedSupervisorTask supervisorTask = new TimedSupervisorTask("test", scheduler, executor, 4, TimeUnit.SECONDS, EXP_BACK_OFF_BOUND, testTask);
 
         scheduler.schedule(supervisorTask, 0, TimeUnit.SECONDS);
-        Thread.sleep(5000);  // let the scheduler run for long enough for some results
+        long deadline = System.currentTimeMillis() + 15000;
+        while (testTaskSuccessfulCounter.get() < 2 && System.currentTimeMillis() < deadline) {
+            Thread.sleep(100);
+        }
+        scheduler.shutdown();
+        Assert.assertTrue(scheduler.awaitTermination(10, TimeUnit.SECONDS));
 
+        Assert.assertTrue(testTaskSuccessfulCounter.get() >= 2);
         Assert.assertEquals(1, maxConcurrentTestTasks.get());
         Assert.assertEquals(0, testTaskCounter.get());
 
