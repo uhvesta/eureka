@@ -277,6 +277,8 @@ class AcceptorExecutor<ID, T> {
         void assignSingleItemWork() {
             if (!processingOrder.isEmpty()) {
                 if (singleItemWorkRequests.tryAcquire(1)) {
+                    drainReprocessQueue();
+                    drainAcceptorQueue();
                     long now = System.currentTimeMillis();
                     while (!processingOrder.isEmpty()) {
                         ID id = processingOrder.poll();
@@ -295,6 +297,8 @@ class AcceptorExecutor<ID, T> {
         void assignBatchWork() {
             if (hasEnoughTasksForNextBatch()) {
                 if (batchWorkRequests.tryAcquire(1)) {
+                    drainReprocessQueue();
+                    drainAcceptorQueue();
                     long now = System.currentTimeMillis();
                     int len = Math.min(maxBatchingSize, processingOrder.size());
                     List<TaskHolder<ID, T>> holders = new ArrayList<>(len);
